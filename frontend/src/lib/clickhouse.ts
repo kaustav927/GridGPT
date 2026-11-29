@@ -4,7 +4,12 @@ const CLICKHOUSE_PASSWORD = process.env.CLICKHOUSE_PASSWORD || '';
 const CLICKHOUSE_DATABASE = process.env.CLICKHOUSE_DATABASE || 'ieso';
 
 export interface QueryOptions {
-  /** Next.js data-cache lifetime in seconds (default 5). Server pages pass their ISR window. */
+  /**
+   * Next.js data-cache lifetime in seconds. Default 0 = always query ClickHouse.
+   * Next's data cache is stale-while-revalidate: after a quiet period the first caller gets the
+   * old copy, which on a low-traffic site can be days old. Load is limited by the CDN cache on
+   * the API routes instead (see lib/api-cache.ts).
+   */
   revalidate?: number;
 }
 
@@ -20,7 +25,7 @@ export async function query<T>(sql: string, opts: QueryOptions = {}): Promise<T[
       'Content-Type': 'text/plain',
     },
     body: sql,
-    next: { revalidate: opts.revalidate ?? 5 }
+    ...(opts.revalidate ? { next: { revalidate: opts.revalidate } } : { cache: 'no-store' as const }),
   });
 
   if (!response.ok) {

@@ -1,20 +1,22 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SeoShell from '@/components/seo/SeoShell';
+import DataStamp from '@/components/seo/DataStamp';
 import Faq from '@/components/seo/Faq';
 import styles from '@/components/seo/seo.module.css';
 import { getFuelMix } from '@/lib/grid-data';
 import { computeCarbon } from '@/lib/carbon';
 import { FUEL_LABELS, fmtLocalStamp, fmtMw, fmtPct } from '@/lib/format';
 
-export const revalidate = 300;
+// Rendered on every request so the numbers are never a stale cached copy (low traffic makes ISR serve old data).
+export const dynamic = 'force-dynamic';
 
 const PATH = '/ontario-electricity-generation-by-fuel';
 
 export const metadata: Metadata = {
-  title: 'Ontario Electricity Generation by Fuel Type (Live Nuclear, Hydro, Gas, Wind, Solar)',
+  title: 'Ontario Electricity Generation by Fuel Type (Nuclear, Hydro, Gas, Wind, Solar, Updated Hourly)',
   description:
-    "How Ontario's electricity is generated right now: live megawatts and percentages from nuclear, hydro, natural gas, wind and solar, the share that's emissions-free, and an estimate of grid carbon intensity.",
+    "How Ontario's electricity is generated right now: megawatts and percentages for nuclear, hydro, natural gas, wind and solar from the latest hour of IESO data, the share that's emissions-free, and an estimate of grid carbon intensity.",
   alternates: { canonical: PATH },
   openGraph: { url: PATH, title: 'Ontario electricity generation by fuel type' },
 };
@@ -44,7 +46,7 @@ export default async function GenerationByFuelPage() {
     {
       q: 'How clean is Ontario’s electricity grid?',
       a: carbon
-        ? `Right now ${fmtPct(carbon.cleanPercent)} of Ontario's generation comes from emissions-free sources (nuclear, hydro, wind and solar). GridGPT estimates current grid carbon intensity at about ${Math.round(carbon.intensity)} g CO2 per kWh, mostly from natural gas plants.`
+        ? `In the latest hour, ${fmtPct(carbon.cleanPercent)} of Ontario's generation comes from emissions-free sources (nuclear, hydro, wind and solar). GridGPT estimates current grid carbon intensity at about ${Math.round(carbon.intensity)} g CO2 per kWh, mostly from natural gas plants.`
         : "Most of Ontario's electricity comes from emissions-free nuclear, hydro, wind and solar. Natural gas plants make up the rest and are used more during peak demand.",
     },
     {
@@ -67,10 +69,7 @@ export default async function GenerationByFuelPage() {
 
       {mix && carbon ? (
         <>
-          <div className={styles.asOf}>
-            <span className={styles.liveDot} />
-            As of {fmtLocalStamp(mix.asOf)} · IESO hourly generator output
-          </div>
+          <DataStamp stamp={mix.asOf} maxAgeMinutes={180} note="IESO publishes output by fuel hourly" />
           <div className={styles.stats}>
             <div className={styles.stat}>
               <div className={styles.statLabel}>Total generation</div>

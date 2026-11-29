@@ -39,16 +39,16 @@ export default async function GridSnapshot() {
             <div className={styles.statLabel}>Ontario demand</div>
             <div className={styles.statValue}>{fmtMw(demand.ontarioMw)}</div>
             <div className={styles.statSub}>
-              {demand.todayPeak ? `today's peak ≈${fmtMw(demand.todayPeak.mw)}` : 'electricity in use now'}
+              {demand.todayPeak ? `IESO forecast peak today ${fmtMw(demand.todayPeak.mw)}` : 'electricity in use now'}
             </div>
           </Link>
         )}
         {carbon && (
           <Link href="/ontario-electricity-generation-by-fuel" className={`${styles.stat} ${styles.statLink}`}>
             <LinkArrow className={styles.statArrow} />
-            <div className={styles.statLabel}>Carbon intensity</div>
+            <div className={styles.statLabel}>Carbon intensity (est.)</div>
             <div className={styles.statValue}>{Math.round(carbon.intensity)} g/kWh</div>
-            <div className={styles.statSub}>CO2 per kWh, estimated from fuel mix</div>
+            <div className={styles.statSub}>CO2 per kWh, estimated from the hourly fuel mix</div>
           </Link>
         )}
         {interties && (
@@ -59,7 +59,7 @@ export default async function GridSnapshot() {
               {interties.netNowMw >= 0 ? '+' : '−'}
               {fmtMw(Math.abs(interties.netNowMw))}
             </div>
-            <div className={styles.statSub}>to US states &amp; provinces</div>
+            <div className={styles.statSub}>to US states &amp; provinces, latest hour</div>
           </Link>
         )}
       </div>

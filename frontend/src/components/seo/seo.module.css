@@ -83,6 +83,8 @@
   margin-bottom: 16px;
 }
 
+.delayedDot { background: var(--status-yellow); }
+
 .liveDot {
   display: inline-block;
   width: 8px;

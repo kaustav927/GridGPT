@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SeoShell from '@/components/seo/SeoShell';
+import DataStamp from '@/components/seo/DataStamp';
 import TrendChart from '@/components/seo/TrendChart';
 import Faq from '@/components/seo/Faq';
 import styles from '@/components/seo/seo.module.css';
 import { getDemand } from '@/lib/grid-data';
 import { fmtHour, fmtLocalStamp, fmtMw } from '@/lib/format';
 
-export const revalidate = 300;
+// Rendered on every request so the numbers are never a stale cached copy (low traffic makes ISR serve old data).
+export const dynamic = 'force-dynamic';
 
 const PATH = '/ontario-electricity-demand';
 
@@ -52,10 +54,7 @@ export default async function DemandPage() {
 
       {demand ? (
         <>
-          <div className={styles.asOf}>
-            <span className={styles.liveDot} />
-            As of {fmtLocalStamp(demand.lastUpdated)} · refreshes every 5 minutes
-          </div>
+          <DataStamp stamp={demand.lastUpdated} maxAgeMinutes={20} note="updates every 5 minutes" />
           <div className={styles.stats}>
             <div className={styles.stat}>
               <div className={styles.statLabel}>Ontario demand now</div>

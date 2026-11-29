@@ -1,16 +1,17 @@
-// Server-side data access for the crawlable (ISR) pages.
+// Server-side data access for the server-rendered guide pages.
 // Mirrors the SQL of the existing /api routes but runs inside server components, so the
 // numbers land in the HTML that search engines index. Every function returns null on failure
 // so a database hiccup renders a "data temporarily unavailable" state instead of a 500.
 // Server-only: imports the ClickHouse client, which reads non-public env vars.
 import { query } from '@/lib/clickhouse';
+import { utcStampToTorontoStamp } from '@/lib/time';
 
-/** ISR window for SEO pages, in seconds. Keep in sync with `export const revalidate` on pages. */
-export const SEO_REVALIDATE = 300;
-const opts = { revalidate: SEO_REVALIDATE };
+// No data-cache reuse: Next's data cache is stale-while-revalidate, so on a low-traffic site the
+// first visitor after a quiet spell would get numbers from the previous visit (hours or days old).
+const opts = { revalidate: 0 };
 
-// Timestamps in ClickHouse are naive Ontario local time (EST/EDT), so all windows are
-// anchored on max(timestamp) rather than now().
+// Timestamps in ClickHouse are naive Ontario local time (EST/EDT), except ieso.intertie_flow
+// which the producer stores in UTC. All windows are anchored on max(timestamp) rather than now().
 
 export const PRICING_ZONES = [
   'EAST', 'ESSA', 'NIAGARA', 'NORTHEAST', 'NORTHWEST', 'OTTAWA', 'SOUTHWEST', 'TORONTO', 'WEST',
@@ -222,7 +223,8 @@ export const getInterties = () =>
       usNetMwh24h: interties
         .filter((i) => INTERTIE_LABELS[i.flow_group]?.country === 'US')
         .reduce((s, i) => s + i.net_mwh_24h, 0),
-      lastUpdated: flows.reduce((m, f) => (f.last_updated > m ? f.last_updated : m), ''),
+      // intertie_flow is stored in UTC (unlike the other tables); convert for display.
+      lastUpdated: utcStampToTorontoStamp(flows.reduce((m, f) => (f.last_updated > m ? f.last_updated : m), '')),
     };
   });
 
