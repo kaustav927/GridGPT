@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import SeoShell from '@/components/seo/SeoShell';
+import DataStamp from '@/components/seo/DataStamp';
 import TrendChart from '@/components/seo/TrendChart';
 import HouseholdRates from '@/components/seo/HouseholdRates';
 import Faq from '@/components/seo/Faq';
@@ -10,7 +11,8 @@ import { getPriceSnapshot, getPriceTrend, PRICING_ZONES, ZONE_INFO, zoneFromSlug
 import { fmtCentsPerKwh, fmtDollarsPerMwh, fmtLocalStamp } from '@/lib/format';
 import { RPP_RATES } from '@/data/oeb-rates';
 
-export const revalidate = 300;
+// Rendered on every request so the numbers are never a stale cached copy (low traffic makes ISR serve old data).
+export const dynamic = 'force-dynamic';
 export const dynamicParams = false;
 
 export const generateStaticParams = () => PRICING_ZONES.map((z) => ({ zone: z.toLowerCase() }));
@@ -69,10 +71,7 @@ export default async function ZonePricePage({ params }: Props) {
 
       {current && snapshot && diff !== null ? (
         <>
-          <div className={styles.asOf}>
-            <span className={styles.liveDot} />
-            As of {fmtLocalStamp(current.last_updated)} · refreshes every 5 minutes
-          </div>
+          <DataStamp stamp={current.last_updated} maxAgeMinutes={20} note="updates every 5 minutes" />
           <div className={styles.stats}>
             <div className={styles.stat}>
               <div className={styles.statLabel}>{name} zone (wholesale)</div>

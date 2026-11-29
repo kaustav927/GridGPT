@@ -71,6 +71,7 @@
 }
 
 .green { color: var(--status-green); }
+.delayed { color: var(--status-yellow, #D29922); }
 
 /* Full wording on wide screens, short wording on phones */
 .short { display: none; }

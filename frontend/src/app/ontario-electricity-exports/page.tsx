@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SeoShell from '@/components/seo/SeoShell';
+import DataStamp from '@/components/seo/DataStamp';
 import Faq from '@/components/seo/Faq';
 import styles from '@/components/seo/seo.module.css';
 import { getInterties, INTERTIE_LABELS } from '@/lib/grid-data';
 import { fmtDollarsPerMwh, fmtLocalStamp, fmtMw, fmtMwh } from '@/lib/format';
 
-export const revalidate = 300;
+// Rendered on every request so the numbers are never a stale cached copy (low traffic makes ISR serve old data).
+export const dynamic = 'force-dynamic';
 
 const PATH = '/ontario-electricity-exports';
 
@@ -64,10 +66,7 @@ export default async function ExportsPage() {
 
       {data ? (
         <>
-          <div className={styles.asOf}>
-            <span className={styles.liveDot} />
-            Latest hour: {fmtLocalStamp(data.lastUpdated)}
-          </div>
+          <DataStamp prefix="Latest data:" stamp={data.lastUpdated} maxAgeMinutes={180} note="IESO intertie flows, updated hourly" />
           <div className={styles.stats}>
             <div className={styles.stat}>
               <div className={styles.statLabel}>Net flow right now</div>

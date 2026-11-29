@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SeoShell from '@/components/seo/SeoShell';
+import DataStamp from '@/components/seo/DataStamp';
 import TrendChart from '@/components/seo/TrendChart';
 import HouseholdRates from '@/components/seo/HouseholdRates';
 import HouseholdBar from '@/components/seo/HouseholdBar';
@@ -10,7 +11,8 @@ import { getPriceSnapshot, getPriceTrend, ZONE_INFO, type PricingZone } from '@/
 import { fmtCentsPerKwh, fmtDollarsPerMwh, fmtLocalStamp } from '@/lib/format';
 import { RPP_RATES } from '@/data/oeb-rates';
 
-export const revalidate = 300;
+// Rendered on every request so the numbers are never a stale cached copy (low traffic makes ISR serve old data).
+export const dynamic = 'force-dynamic';
 
 const PATH = '/ontario-electricity-price';
 
@@ -62,10 +64,7 @@ export default async function OntarioElectricityPricePage() {
 
       {snapshot ? (
         <>
-          <div className={styles.asOf}>
-            <span className={styles.liveDot} />
-            As of {fmtLocalStamp(snapshot.lastUpdated)} · refreshes every 5 minutes
-          </div>
+          <DataStamp stamp={snapshot.lastUpdated} maxAgeMinutes={20} note="updates every 5 minutes" />
           <div className={styles.stats}>
             <div className={styles.stat}>
               <div className={styles.statLabel}>Ontario average (wholesale)</div>
